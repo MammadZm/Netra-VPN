@@ -1,0 +1,132 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Test, build, verify, and publish signed APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate required signing secrets
+        env:
+          NETRA_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          NETRA_KEYSTORE_PASSWORD: ${{ secrets.NETRA_KEYSTORE_PASSWORD }}
+          NETRA_KEY_ALIAS: ${{ secrets.NETRA_KEY_ALIAS }}
+          NETRA_KEY_PASSWORD: ${{ secrets.NETRA_KEY_PASSWORD }}
+        run: |
+          for name in NETRA_KEYSTORE_BASE64 NETRA_KEYSTORE_PASSWORD NETRA_KEY_ALIAS NETRA_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name repository secret is required; refusing to build an unsigned release"
+              exit 1
+            fi
+          done
+
+      - name: Validate tag version
+        run: |
+          VERSION_NAME="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} is not a semantic version such as v0.1.0"
+            exit 1
+          fi
+          echo "NETRA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+
+      - name: Decode release keystore
+        env:
+          NETRA_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$NETRA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/netra-release.jks"
+          echo "NETRA_KEYSTORE_PATH=$RUNNER_TEMP/netra-release.jks" >> "$GITHUB_ENV"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x android/gradlew
+
+      - name: Run tests, lint, and assemble signed release APK
+        working-directory: android
+        env:
+          NETRA_KEYSTORE_PASSWORD: ${{ secrets.NETRA_KEYSTORE_PASSWORD }}
+          NETRA_KEY_ALIAS: ${{ secrets.NETRA_KEY_ALIAS }}
+          NETRA_KEY_PASSWORD: ${{ secrets.NETRA_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testReleaseUnitTest lintRelease :app:assembleRelease
+
+      - name: Verify signature, package name, version, and checksum
+        run: |
+          set -euo pipefail
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "::error::Signed release APK was not produced at $APK_PATH"
+            exit 1
+          fi
+
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK_PATH"
+
+          PACKAGE_NAME="$("$BUILD_TOOLS/aapt" dump badging "$APK_PATH" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+          if [ "$PACKAGE_NAME" != "com.netra.vpn" ]; then
+            echo "::error::Unexpected package name: $PACKAGE_NAME"
+            exit 1
+          fi
+
+          APK_VERSION="$("$BUILD_TOOLS/aapt" dump badging "$APK_PATH" | sed -n "s/^package: .* versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+          if [ "$APK_VERSION" != "$NETRA_VERSION_NAME" ]; then
+            echo "::error::APK version $APK_VERSION does not match tag version $NETRA_VERSION_NAME"
+            exit 1
+          fi
+
+          mkdir -p dist
+          ARTIFACT="NETRA-VPN-${NETRA_VERSION_NAME}.apk"
+          cp "$APK_PATH" "dist/$ARTIFACT"
+          (cd dist && sha256sum "$ARTIFACT" > "$ARTIFACT.sha256")
+          cat "dist/$ARTIFACT.sha256"
+
+      - name: Upload verified release files as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: netra-signed-release-apk
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release with APK and SHA-256 checksum
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.apk
+            dist/*.sha256
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+
+      - name: Remove temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/netra-release.jks"

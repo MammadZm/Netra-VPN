@@ -1,0 +1,51 @@
+name: netra-vpn-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: netra_vpn
+      POSTGRES_USER: netra
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-netra_local_dev_password}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - netra_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U netra -d netra_vpn"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    environment:
+      ENVIRONMENT: development
+      DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://netra:${POSTGRES_PASSWORD:-netra_local_dev_password}@db:5432/netra_vpn
+      SEED_DEMO_CATALOG: "true"
+      AUTO_CREATE_TABLES: "false"
+      RATE_LIMIT_ENABLED: "true"
+      CORS_ORIGINS: "[]"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+volumes:
+  netra_postgres_data:

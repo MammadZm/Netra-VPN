@@ -1,0 +1,488 @@
+# MASTER DEVELOPMENT PROMPT — NETRA VPN
+
+Act as a Senior Android Architect, Kotlin Engineer, Backend Engineer, UI/UX Designer, and Software Security Engineer.
+
+Your task is to design and develop a commercial-grade Android VPN application named **NETRA VPN**, under the NETRA brand.
+
+This is a real software engineering project, not a UI prototype.
+
+## 1. Product Identity
+
+Product name: NETRA VPN
+
+Brand: NETRA
+
+Product category: Commercial Android VPN Client
+
+Primary platform: Android
+
+Initial release: Installable APK
+
+Development approach: Native Android
+
+The application must have a premium, modern, elegant, technology-oriented visual identity.
+
+Do not use generic VPN templates or imitate existing VPN applications.
+
+## 2. Brand Colors
+
+NETRA OFFICIAL VISUAL IDENTITY
+
+Use the NETRA brand identity based on the supplied NETRA business card and logo reference.
+
+Primary color palette:
+
+- Midnight Navy: #0C2434
+- Electric Blue: #165DAA
+- Lime Green: #A0CE6F
+- Mint Green: #72C18A
+- Teal: #3AAD97
+- Steel Blue: #344C64
+- White: #FFFFFF
+
+Brand gradient:
+
+linear-gradient(90deg, #165DAA 0%, #3AAD97 65%, #A0CE6F 100%)
+
+Visual direction:
+
+- Premium dark navy interface.
+- Technology-inspired visual language.
+- Blue-to-green gradient accents.
+- Elegant network and circuit-inspired details.
+- Minimalist layouts.
+- Consistent spacing and typography.
+- Professional security-oriented appearance.
+
+IMPORTANT:
+
+Preserve the original NETRA logo identity.
+
+Do not use the previous brown, gold, cream or bronze color palette.
+
+Use the official NETRA palette consistently across the Android application, splash screen, dashboard, navigation, buttons, cards, icons and application branding.
+
+Connection states:
+
+- Connected: #A0CE6F
+- Connecting: #165DAA
+- Disconnected: #344C64
+- Error: accessible red with sufficient contrast.
+
+Maintain accessibility and readable contrast in both dark and light themes.
+## 3. Android Technology Stack
+
+Use:
+
+- Kotlin
+- Jetpack Compose
+- Material 3
+- Clean Architecture
+- MVVM
+- Kotlin Coroutines
+- StateFlow
+- Hilt
+- Room
+- DataStore
+- Retrofit
+- OkHttp
+- Navigation Compose
+- Android Keystore
+- JUnit and UI testing
+
+Use a modular Gradle project.
+
+Minimum Android version: API 26, subject to protocol compatibility verification.
+
+Target SDK: Latest stable version available at implementation time.
+
+Package name: com.netra.vpn
+
+## 4. VPN Protocol Architecture
+
+This is a multi-protocol VPN client.
+
+IMPORTANT:
+
+L2TP/IPsec is the mandatory first-priority protocol.
+
+Other protocols must be addable in future releases without rewriting the main application architecture.
+
+Create a modular protocol abstraction layer.
+
+Requirements:
+
+- Protocol registry.
+- Protocol capability detection.
+- Protocol compatibility reporting.
+- Independent protocol adapters.
+- Centralized connection state management.
+- Consistent error handling.
+- Clear separation between UI and VPN implementation.
+
+### Initial Protocol: L2TP/IPsec
+
+Investigate the actual Android platform capabilities and supported public APIs before implementation.
+
+Do not assume that Android's VpnService or VpnManager directly implements L2TP.
+
+Evaluate whether a supported, maintainable L2TP/IPsec integration is available.
+
+If the Android platform does not permit the required integration through public APIs, clearly document the limitation and provide an honest, user-approved system-managed connection workflow where possible.
+
+Never simulate a successful VPN connection.
+
+Never use hidden Android APIs, root access, Accessibility abuse, or undocumented system modifications.
+
+Do not claim universal Android compatibility without device-level testing.
+
+### Future Protocol Support
+
+Design the architecture so additional protocol adapters can be implemented independently.
+
+Do not hard-code protocol-specific behavior into the dashboard or account management.
+
+## 5. Main Application Screens
+
+Implement the following screens:
+
+### A. Splash Screen
+- NETRA branding.
+- Elegant loading animation.
+- Premium visual identity.
+
+### B. Home Dashboard
+- NETRA VPN branding.
+- Large central connection control.
+- Connection status.
+- Selected server.
+- Selected protocol.
+- Connection duration.
+- Account and subscription status.
+
+### C. Server Selection
+- Available server list.
+- Server name and region.
+- Availability status.
+- Search and filtering.
+- Connection compatibility information.
+
+### D. Protocol Management
+- List available protocols.
+- Protocol availability.
+- Compatibility status.
+- Protocol-specific configuration interface.
+- Future protocol extensibility.
+
+### E. Account
+- User profile.
+- Subscription information.
+- Device management.
+- Account settings.
+
+### F. Settings
+- Persian / English language.
+- Dark / Light appearance.
+- Notifications.
+- Privacy information.
+- Application version.
+
+### G. Diagnostics
+- Connection status.
+- Application diagnostics.
+- Sanitized error reporting.
+- No passwords, secrets, or sensitive credentials in logs.
+
+## 6. Backend Architecture
+
+Build a separate custom backend using:
+
+- Python
+- FastAPI
+- PostgreSQL
+- SQLAlchemy Async
+- Alembic
+- Pydantic
+- Docker Compose
+
+Create a versioned REST API under:
+
+/api/v1/
+
+Initial modules:
+
+- Authentication
+- Users
+- Devices
+- Subscriptions
+- Servers
+- VPN Profiles
+- Protocol Registry
+- Application Configuration
+- Diagnostics
+
+Implement:
+
+- Secure authentication.
+- Access and refresh token management.
+- Input validation.
+- Rate limiting.
+- Structured logging.
+- Database migrations.
+- API documentation.
+- Health checks.
+
+The backend must not store passwords or sensitive VPN credentials in plaintext.
+
+## 7. Database
+
+Design normalized database models for:
+
+- users
+- devices
+- subscriptions
+- vpn_servers
+- vpn_profiles
+- supported_protocols
+- connection_events
+- refresh_tokens
+- app_versions
+
+Include appropriate indexes, constraints and timestamps.
+
+Do not store sensitive connection secrets in public API responses.
+
+## 8. Security Requirements
+
+Security is a first-class requirement.
+
+Implement:
+
+- HTTPS for production API communication.
+- Secure local credential storage.
+- Android Keystore integration.
+- Safe session management.
+- Input validation.
+- Secure error handling.
+- Sensitive-data redaction.
+- No hardcoded production credentials.
+- No sensitive information in application logs.
+
+Clearly distinguish between an authenticated account and an actually established VPN tunnel.
+
+## 9. Project Structure
+
+Use a maintainable monorepo:
+
+NETRA-VPN/
+
+android/
+  app/
+  core/
+  domain/
+  data/
+  feature/
+  vpn/
+
+backend/
+  app/
+  migrations/
+  tests/
+
+infrastructure/
+  docker/
+  nginx/
+  monitoring/
+
+docs/
+  architecture/
+  api/
+  security/
+
+scripts/
+
+## 10. Development Workflow
+
+Work in clearly separated phases.
+
+PHASE 1 — Foundation:
+- Create repository.
+- Configure Android project.
+- Configure Gradle.
+- Establish module structure.
+- Create design system.
+- Implement navigation.
+- Create initial dashboard.
+- Initialize FastAPI.
+- Initialize PostgreSQL.
+- Implement health endpoint.
+- Connect Android to development API.
+- Generate a debug APK.
+
+PHASE 2 — Account and Backend:
+- Registration.
+- Login.
+- Session management.
+- Device management.
+- Subscription management.
+
+PHASE 3 — VPN Integration:
+- Validate L2TP/IPsec feasibility.
+- Implement the verified integration.
+- Test supported Android versions.
+- Implement connection state handling.
+
+PHASE 4 — Future Protocol Architecture:
+- Implement additional protocol adapters when selected.
+- Keep the main UI independent of protocol implementations.
+
+PHASE 5 — Quality Assurance:
+- Unit tests.
+- Integration tests.
+- Device testing.
+- Security review.
+- Network interruption testing.
+- Battery and performance testing.
+
+PHASE 6 — Release:
+- Generate signed APK.
+- Verify APK installation.
+- Prepare release documentation.
+- Prepare update strategy.
+
+## 11. Coding Standards
+
+- Write production-quality code.
+- Use clear naming conventions.
+- Avoid unnecessary dependencies.
+- Avoid monolithic classes.
+- Use dependency injection.
+- Keep UI state predictable.
+- Include meaningful error handling.
+- Document architectural decisions.
+- Add tests for important components.
+- Never leave fake implementations presented as working features.
+
+## 12. Execution Instructions
+
+Do not generate the entire project in one uncontrolled operation.
+
+First deliver:
+
+1. Architecture document.
+2. Complete directory structure.
+3. Technology and dependency decisions.
+4. L2TP/IPsec feasibility assessment.
+5. Phase 1 implementation plan.
+
+Then implement Phase 1 incrementally.
+
+After each implementation step:
+
+- List created and modified files.
+- Explain important technical decisions.
+- Run relevant tests.
+- Report actual build results.
+- Identify remaining work.
+
+Do not claim that a build or test succeeded unless it was actually executed.
+
+The final goal is a maintainable, secure, commercial-quality Android application under the NETRA brand, with L2TP/IPsec as the first-priority protocol and a modular architecture for future protocols.
+## 13. GitHub Repository & Automated Build Pipeline
+
+The entire NETRA VPN project must be developed and maintained in GitHub.
+
+GitHub is the central source of truth for the project.
+
+### Repository Requirements
+
+- Create or use a GitHub repository named `netra-vpn`.
+- Use a clean and professional repository structure.
+- Maintain separate Android and Backend source directories.
+- Use Git for version control.
+- Use meaningful commit messages.
+- Maintain a README.md with setup and development instructions.
+- Create a .gitignore suitable for Android, Kotlin, Python and Docker.
+- Never commit passwords, API keys, signing keys, certificates or production secrets.
+
+### Branch Strategy
+
+Use:
+
+- main: stable and verified releases.
+- develop: ongoing development.
+- feature/*: individual development tasks.
+
+Do not push untested experimental code directly to main.
+
+### GitHub Actions CI/CD
+
+Implement automated workflows using GitHub Actions.
+
+Android workflow:
+
+1. Checkout repository.
+2. Configure JDK.
+3. Configure Android SDK.
+4. Configure Gradle.
+5. Run Kotlin compilation.
+6. Run unit tests.
+7. Run Android lint.
+8. Build Debug APK.
+9. Upload APK as a downloadable GitHub Actions artifact.
+
+Expected APK output:
+
+android/app/build/outputs/apk/debug/app-debug.apk
+
+Backend workflow:
+
+1. Checkout repository.
+2. Configure Python.
+3. Install dependencies.
+4. Run lint and formatting checks.
+5. Run backend unit tests.
+6. Validate application configuration.
+7. Build Docker image.
+
+### Build Requirements
+
+- Every successful development build should produce an APK artifact.
+- Failed tests must fail the workflow.
+- Do not publish an APK if the build fails.
+- Keep Android and Backend workflows independently executable.
+- Use GitHub Actions artifacts for distributing test builds.
+- Use version tags for release builds, such as `v0.1.0`.
+- Keep production signing credentials in GitHub Actions Secrets.
+- Never expose signing credentials in workflow logs.
+
+### Release Management
+
+Prepare a separate release workflow for signed APK generation.
+
+Release process:
+
+1. Verify source code.
+2. Run tests.
+3. Build signed release APK.
+4. Verify APK package name and signature.
+5. Generate SHA-256 checksum.
+6. Attach the APK and checksum to a GitHub Release.
+
+Do not claim that a build succeeded unless GitHub Actions reports successful completion.
+
+### AI Agent Development Workflow
+
+The AI coding agent must:
+
+- Work directly with the GitHub repository when authorized.
+- Inspect existing files before modifying them.
+- Avoid overwriting existing working code without justification.
+- Commit completed and tested changes.
+- Report commit hashes and changed files.
+- Report workflow execution results.
+- Provide the exact GitHub Actions artifact location for the generated APK.
+
+If GitHub access or repository permissions are unavailable, generate the required files and provide exact instructions for uploading them.
+
+The final deliverable must be a working GitHub repository with reproducible Android APK builds and an independently testable Backend.
